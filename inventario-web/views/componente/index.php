@@ -40,6 +40,7 @@ $this->params['breadcrumbs'][] = $this->title;
             //'observaciones:ntext',
             [
                 'class' => ActionColumn::className(),
+                'template' => '{view} {delete}',
                 'urlCreator' => function ($action, Componente $model, $key, $index, $column) {
                     return Url::toRoute([$action, 'id' => $model->id]);
                  }

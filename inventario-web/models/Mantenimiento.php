@@ -22,6 +22,7 @@ class Mantenimiento extends \yii\db\ActiveRecord
                 'default',
                 'value' => null,
             ],
+            [['incluyo_mejora', 'verifico_funcionamiento'], 'default', 'value' => 0],
             [
                 ['equipo_id', 'fecha', 'tipo'],
                 'required',
@@ -37,6 +38,8 @@ class Mantenimiento extends \yii\db\ActiveRecord
                 'string',
             ],
             [['tipo'], 'string', 'max' => 50],
+            [['tipo'], 'in', 'range' => ['Preventivo', 'Correctivo', 'Mixto', 'Mejora']],
+            [['incluyo_mejora', 'verifico_funcionamiento'], 'boolean'],
             [
                 ['equipo_id'],
                 'exist',
@@ -54,6 +57,8 @@ class Mantenimiento extends \yii\db\ActiveRecord
             'equipo_id' => 'Equipo',
             'fecha' => 'Fecha del mantenimiento',
             'tipo' => 'Tipo de mantenimiento',
+            'incluyo_mejora' => '¿Incluyó una mejora adicional?',
+            'verifico_funcionamiento' => '¿Se verificó el funcionamiento al terminar?',
             'descripcion' => 'Descripción del trabajo realizado',
             'resultado' => 'Resultado',
             'pendientes' => 'Trabajos pendientes',
@@ -72,5 +77,29 @@ class Mantenimiento extends \yii\db\ActiveRecord
         return $this->hasMany(Evidencia::class, [
             'mantenimiento_id' => 'id',
         ]);
+    }
+
+    public function getCambiosComponentes()
+    {
+        return $this->hasMany(MantenimientoComponente::class, [
+            'mantenimiento_id' => 'id',
+        ]);
+    }
+
+    public function getDiagnosticos()
+    {
+        return $this->hasMany(Diagnostico::class, ['mantenimiento_id' => 'id']);
+    }
+
+    public function beforeValidate()
+    {
+        if ($this->tipo === 'Mejora') {
+            $this->incluyo_mejora = 1;
+        }
+        if (in_array($this->tipo, ['Correctivo', 'Mixto'], true)) {
+            $this->verifico_funcionamiento = 1;
+        }
+
+        return parent::beforeValidate();
     }
 }

@@ -241,7 +241,30 @@ class EvidenciaController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+        $rutaRelativa = $model->ruta_relativa;
+
+        // El registro es la fuente de verdad: conserva el archivo si falla
+        // la eliminación en la base de datos.
+        if ($model->delete() !== false) {
+            $directorio = Yii::getAlias('@webroot/uploads/evidencias');
+            $directorioReal = realpath($directorio);
+            $rutaFisica = Yii::getAlias('@webroot/' . ltrim($rutaRelativa, '/\\'));
+            $rutaReal = realpath($rutaFisica);
+
+            // Solo borrar archivos regulares dentro del directorio de evidencias.
+            if (
+                $directorioReal !== false
+                && $rutaReal !== false
+                && is_file($rutaReal)
+                && str_starts_with(
+                    $rutaReal,
+                    $directorioReal . DIRECTORY_SEPARATOR
+                )
+            ) {
+                unlink($rutaReal);
+            }
+        }
 
         return $this->redirect(['index']);
     }

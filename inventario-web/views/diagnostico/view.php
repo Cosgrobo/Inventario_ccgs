@@ -25,12 +25,6 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?= Html::a(
-            'Editar diagnóstico',
-            ['update', 'id' => $model->id],
-            ['class' => 'btn btn-primary']
-        ) ?>
-
-        <?= Html::a(
             'Volver al equipo',
             ['/equipo/view', 'id' => $model->equipo_id],
             ['class' => 'btn btn-default']
@@ -42,6 +36,16 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id',
             'equipo_id',
+            [
+                'attribute' => 'mantenimiento_id',
+                'format' => 'raw',
+                'value' => $model->mantenimiento_id === null
+                    ? '—'
+                    : Html::a(
+                        'Mantenimiento #' . $model->mantenimiento_id,
+                        ['/mantenimiento/view', 'id' => $model->mantenimiento_id]
+                    ),
+            ],
             'fecha',
             'tipo',
             'resultado',

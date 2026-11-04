@@ -16,6 +16,8 @@ $this->params['breadcrumbs'][] = 'Update';
 
     <?= $this->render('_form', [
         'model' => $model,
+        'capturarCambios' => false,
+        'datosClasificacionBloqueados' => $datosClasificacionBloqueados ?? false,
     ]) ?>
 
 </div>

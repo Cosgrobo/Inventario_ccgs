@@ -33,6 +33,16 @@ $this->params['breadcrumbs'][] = $this->title;
             'equipo_id',
             'fecha',
             'tipo',
+            [
+                'attribute' => 'incluyo_mejora',
+                'label' => 'Mejora adicional',
+                'value' => static fn (Mantenimiento $model) => $model->incluyo_mejora ? 'Sí' : 'No',
+            ],
+            [
+                'attribute' => 'verifico_funcionamiento',
+                'label' => 'Funcionamiento verificado',
+                'value' => static fn (Mantenimiento $model) => $model->verifico_funcionamiento ? 'Sí' : 'No',
+            ],
             'descripcion:ntext',
             //'resultado:ntext',
             //'pendientes:ntext',

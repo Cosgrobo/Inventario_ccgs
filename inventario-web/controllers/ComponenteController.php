@@ -9,6 +9,7 @@ use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\data\ActiveDataProvider;
 use yii\db\Transaction;
+use Yii;
 
 /**
  * ComponenteController implements the CRUD actions for Componente model.
@@ -183,6 +184,7 @@ class ComponenteController extends Controller
                     return $this->redirect([
                      '/diagnostico/create',
                      'equipo_id' => $equipo->id,
+                     'tipo' => 'Diagnóstico inicial',
                     ]);
                 } catch (\Throwable $e) {
                     $transaccion->rollBack();
@@ -219,6 +221,7 @@ class ComponenteController extends Controller
             $post = $this->request->post();
             $filas = $post['Componente'] ?? [];
             $componentesActualizados = [];
+            $idsConservados = [];
             $validos = !empty($filas);
 
             foreach ($filas as $indice => $fila) {
@@ -234,6 +237,7 @@ class ComponenteController extends Controller
                             'Uno de los componentes no pertenece a este equipo.'
                         );
                     }
+                    $idsConservados[] = (int) $componente->id;
                 } else {
                     // Las filas sin ID representan componentes nuevos.
                     $componente = new Componente();
@@ -260,7 +264,17 @@ class ComponenteController extends Controller
                                 'No se pudo guardar un componente.'
                             );
                         }
+
+                        $idsConservados[] = (int) $componente->id;
                     }
+
+                    // Las filas retiradas del formulario dejan de formar parte
+                    // del inventario actual; las copias de diagnóstico se conservan.
+                    Componente::deleteAll([
+                        'and',
+                        ['equipo_id' => $equipo->id],
+                        ['not in', 'id', $idsConservados],
+                    ]);
 
                     $transaccion->commit();
 

@@ -50,6 +50,86 @@ a.desc:after {
     margin: 0 0 15px 0;
 }
 
+.equipo-avatar {
+    width: 132px;
+    height: 132px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    object-fit: cover;
+    overflow: hidden;
+    border: 4px solid var(--bs-border-color);
+    background: var(--bs-tertiary-bg);
+    font-size: 3rem;
+}
+
+.equipo-avatar-lista {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    object-fit: cover;
+    overflow: hidden;
+    border: 2px solid var(--bs-border-color);
+    background: var(--bs-tertiary-bg);
+    font-size: 1.25rem;
+}
+
+.equipo-camera-preview {
+    display: block;
+    width: min(100%, 480px);
+    max-height: 360px;
+    border-radius: var(--bs-border-radius-lg);
+    background: #111;
+    object-fit: cover;
+}
+
+.equipo-ficha-foto-panel {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: .75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    background: var(--bs-tertiary-bg);
+}
+
+.equipo-detalle-foto {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--bs-border-radius-lg);
+    object-fit: cover;
+}
+
+.equipo-detalle-foto-vacia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bs-secondary-bg);
+    color: var(--bs-secondary-color);
+    font-size: 5rem;
+}
+
+.equipo-ficha-card {
+    overflow: hidden;
+    font-size: 1.05rem;
+}
+
+.equipo-ficha-card th,
+.equipo-ficha-card td {
+    padding: .9rem 1.1rem;
+    vertical-align: middle;
+}
+
+.equipo-ficha-card th {
+    width: 34%;
+}
+
 /* align navbar brand baseline with nav links */
 .navbar > .container,
 .navbar > .container-fluid {

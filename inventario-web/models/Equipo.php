@@ -4,6 +4,7 @@ namespace app\models;
 use app\models\Componente;
 use app\models\Diagnostico;
 use Yii;
+use yii\web\UploadedFile;
 
 /**
  * This is the model class for table "equipo".
@@ -20,8 +21,9 @@ use Yii;
  * @property string|null $observaciones
  * @property string|null $fecha_baja
  * @property string|null $motivo_baja
- * @property int|null $created_at
- * @property int|null $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property string|null $foto_perfil
  *
  * @property Componente[] $componentes
  * @property Diagnostico[] $diagnosticos
@@ -30,6 +32,8 @@ use Yii;
  */
 class Equipo extends \yii\db\ActiveRecord
 {
+    /** @var UploadedFile|null */
+    public $fotoArchivo;
 
 
     /**
@@ -47,6 +51,7 @@ class Equipo extends \yii\db\ActiveRecord
 {
     return [
         [['fabricante', 'modelo', 'numero_serie', 'ubicacion','sistema_operativo_actual', 'observaciones', 'fecha_baja','motivo_baja'], 'default', 'value' => null],
+        [['foto_perfil'], 'default', 'value' => null],
         [['codigo', 'tipo', 'estado_general', 'estado_registro'], 'required'],
         [['observaciones', 'motivo_baja'], 'string'],
         [['fecha_baja'], 'date', 'format' => 'php:Y-m-d'],
@@ -59,6 +64,22 @@ class Equipo extends \yii\db\ActiveRecord
         [['fecha_baja'],'required','when' => function ($model) {return $model->estado_registro === 'Dado de baja';},],
         [['motivo_baja'],'required','when' => function ($model) {return $model->estado_registro === 'Dado de baja';},],
         [['estado_registro'], 'in', 'range' => ['Activo', 'Dado de baja']],
+        [['foto_perfil'], 'string', 'max' => 500],
+        [['fotoArchivo'], 'required',
+            'when' => function ($model) { return $model->isNewRecord; },
+            'whenClient' => $this->isNewRecord ? "function (attribute, value) {
+                var input = document.getElementById('equipo-fotoarchivo');
+                return !input || input.files.length === 0;
+            }" : 'function () { return false; }',
+            'message' => 'Selecciona una foto del equipo.',
+        ],
+        [['fotoArchivo'], 'file',
+            'skipOnEmpty' => true,
+            'extensions' => ['jpg', 'jpeg', 'png'],
+            'maxSize' => 5 * 1024 * 1024,
+            'tooBig' => 'La foto no debe superar los 5 MB.',
+            'wrongExtension' => 'La foto debe estar en formato JPG o PNG.',
+        ],
     ];
 }
 
@@ -83,6 +104,7 @@ class Equipo extends \yii\db\ActiveRecord
             'motivo_baja' => 'Motivo Baja',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
+            'fotoArchivo' => 'Foto del equipo',
         ];
     }
 
@@ -149,9 +171,18 @@ class Equipo extends \yii\db\ActiveRecord
 
     public function beforeValidate()
 {
+    $estadoAnterior = $this->isNewRecord
+        ? null
+        : $this->getOldAttribute('estado_registro');
+
     if ($this->estado_registro === 'Activo') {
         $this->fecha_baja = null;
         $this->motivo_baja = null;
+    } elseif (
+        $this->estado_registro === 'Dado de baja'
+        && ($this->isNewRecord || $estadoAnterior !== 'Dado de baja')
+    ) {
+        $this->fecha_baja = date('Y-m-d');
     }
 
     return parent::beforeValidate();

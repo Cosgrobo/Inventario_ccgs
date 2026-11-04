@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\Diagnostico;
 use app\models\DiagnosticoSearch;
+use app\models\Mantenimiento;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -69,9 +70,35 @@ class DiagnosticoController extends Controller
 
 
 
-    public function actionCreate($equipo_id = null)
+    public function actionCreate($equipo_id = null, $tipo = null, $mantenimiento_id = null)
     {
         $model = new Diagnostico();
+        $tipoForzado = null;
+
+        if ($mantenimiento_id !== null) {
+            $mantenimiento = Mantenimiento::findOne((int) $mantenimiento_id);
+
+            if ($mantenimiento === null) {
+                throw new \yii\web\NotFoundHttpException(
+                    'El mantenimiento relacionado no existe.'
+                );
+            }
+
+            if (
+                $equipo_id !== null
+                && (int) $equipo_id !== (int) $mantenimiento->equipo_id
+            ) {
+                throw new \yii\web\BadRequestHttpException(
+                    'El mantenimiento no pertenece al equipo seleccionado.'
+                );
+            }
+
+            $equipo_id = $mantenimiento->equipo_id;
+            $tipoForzado = $mantenimiento->tipo;
+            $model->mantenimiento_id = $mantenimiento->id;
+        } elseif ($tipo === 'Diagnóstico inicial') {
+            $tipoForzado = 'Diagnóstico inicial';
+        }
 
         if ($equipo_id !== null) {
             $equipo = \app\models\Equipo::findOne($equipo_id);
@@ -85,8 +112,23 @@ class DiagnosticoController extends Controller
             $model->equipo_id = $equipo->id;
         }
 
+        if ($tipoForzado !== null) {
+            $model->tipo = $tipoForzado;
+        }
+
         if ($this->request->isPost) {
             if ($model->load($this->request->post())) {
+                if ($equipo_id !== null) {
+                    $model->equipo_id = (int) $equipo_id;
+                }
+                if ($tipoForzado !== null) {
+                    $model->tipo = $tipoForzado;
+                }
+                if ($mantenimiento_id !== null) {
+                    $model->mantenimiento_id = (int) $mantenimiento_id;
+                } else {
+                    $model->mantenimiento_id = null;
+                }
 
                 $transaction = Yii::$app->db->beginTransaction();
 
@@ -121,10 +163,7 @@ class DiagnosticoController extends Controller
 
                         $transaction->commit();
 
-                        return $this->redirect([
-                            '/equipo/view',
-                            'id' => $model->equipo_id,
-                        ]);
+                        return $this->redirect(['/equipo/view', 'id' => $model->equipo_id]);
                     }
                 } catch (\Throwable $e) {
                     if ($transaction->isActive) {
@@ -142,10 +181,14 @@ class DiagnosticoController extends Controller
             }
 
             $model->fecha = date('Y-m-d');
+            if ($tipoForzado !== null) {
+                $model->tipo = $tipoForzado;
+            }
         }
 
         return $this->render('create', [
             'model' => $model,
+            'tipoForzado' => $tipoForzado !== null,
         ]);
     }
 
@@ -163,20 +206,31 @@ class DiagnosticoController extends Controller
     {
         $model = $this->findModel($id);
         $equipoId = $model->equipo_id;
+        $mantenimientoId = $model->mantenimiento_id;
+        $tipoMantenimiento = $mantenimientoId !== null
+            ? $model->mantenimiento->tipo
+            : null;
 
         if (
             $this->request->isPost
             && $model->load($this->request->post())
-            && $model->save()
         ) {
-            return $this->redirect([
-                '/equipo/view',
-                'id' => $equipoId,
-            ]);
+            $model->equipo_id = $equipoId;
+            $model->mantenimiento_id = $mantenimientoId;
+            if ($tipoMantenimiento !== null) {
+                $model->tipo = $tipoMantenimiento;
+            }
+
+            if ($model->save()) {
+                return $this->redirect($mantenimientoId !== null
+                    ? ['/mantenimiento/view', 'id' => $mantenimientoId]
+                    : ['/equipo/view', 'id' => $equipoId]);
+            }
         }
 
         return $this->render('update', [
             'model' => $model,
+            'tipoForzado' => $tipoMantenimiento !== null,
         ]);
     }
 

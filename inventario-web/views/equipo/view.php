@@ -20,7 +20,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <div class="equipo-view">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <h1 class="mb-3"><?= Html::encode($this->title) ?></h1>
 
     <p>
         <?= Html::a(
@@ -29,17 +29,13 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'btn btn-primary']
         ) ?>
 
-        <?= Html::a(
-            'Añadir componentes',
-            ['/componente/multiple', 'equipo_id' => $model->id],
-            ['class' => 'btn btn-success']
-        ) ?>
-        
-        <?= Html::a(
-            'Editar',
-            ['/componente/update', 'id' => $model->id],
-            ['class' => 'btn btn-primary btn-sm']
-        ) ?>
+        <?php if (empty($model->componentes)): ?>
+            <?= Html::a(
+                'Registrar componentes',
+                ['/componente/multiple', 'equipo_id' => $model->id],
+                ['class' => 'btn btn-success']
+            ) ?>
+        <?php endif; ?>
 
         <?= Html::a(
             'Volver a equipos',
@@ -48,57 +44,85 @@ $this->params['breadcrumbs'][] = $this->title;
         ) ?>
     </p>
 
-    <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'codigo',
-            'tipo',
-            [
-                'attribute' => 'fabricante',
-                'value' => $model->fabricante ?: '',
-            ],
-            [
-                'attribute' => 'modelo',
-                'value' => $model->modelo ?: '',
-            ],
-            [
-                'attribute' => 'numero_serie',
-                'value' => $model->numero_serie ?: '',
-            ],
-            [
-                'attribute' => 'ubicacion',
-                'value' => $model->ubicacion ?: '',
-            ],
-            [
-                'attribute' => 'sistema_operativo_actual',
-                'value' => $model->sistema_operativo_actual ?: '',
-            ],
-            'estado_general',
-            'estado_registro',
-            [
-                'attribute' => 'observaciones',
-                'value' => $model->observaciones ?: '',
-                'format' => 'ntext',
-            ],
-            [
-                'attribute' => 'fecha_baja',
-                'visible' => $model->estado_registro === 'Dado de baja',
-                'value' => $model->fecha_baja ?: '',
-            ],
-            [
-                'attribute' => 'motivo_baja',
-                'visible' => $model->estado_registro === 'Dado de baja',
-                'value' => $model->motivo_baja ?: '',
-                'format' => 'ntext',
-            ],
-            'created_at',
-            'updated_at',
-        ],
-    ]) ?>
+    <div class="row g-4 align-items-stretch equipo-ficha-tecnica mb-4">
+        <div class="col-12 col-lg-4 order-lg-2">
+            <div class="equipo-ficha-foto-panel">
+                <?php if ($model->foto_perfil): ?>
+                    <?= Html::img(Yii::getAlias('@web/' . $model->foto_perfil), [
+                        'class' => 'equipo-detalle-foto',
+                        'alt' => 'Foto de ' . $model->codigo,
+                    ]) ?>
+                <?php else: ?>
+                    <div class="equipo-detalle-foto equipo-detalle-foto-vacia" aria-label="Sin foto">
+                        &#128187;
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8 order-lg-1">
+            <div class="card equipo-ficha-card h-100">
+                <?= DetailView::widget([
+                    'model' => $model,
+                    'options' => ['class' => 'table table-striped table-hover mb-0'],
+                    'attributes' => [
+                        'codigo',
+                        'tipo',
+                        [
+                            'attribute' => 'fabricante',
+                            'value' => $model->fabricante ?: '',
+                        ],
+                        [
+                            'attribute' => 'modelo',
+                            'value' => $model->modelo ?: '',
+                        ],
+                        [
+                            'attribute' => 'numero_serie',
+                            'value' => $model->numero_serie ?: '',
+                        ],
+                        [
+                            'attribute' => 'ubicacion',
+                            'value' => $model->ubicacion ?: '',
+                        ],
+                        [
+                            'attribute' => 'sistema_operativo_actual',
+                            'value' => $model->sistema_operativo_actual ?: '',
+                        ],
+                        'estado_general',
+                        'estado_registro',
+                        [
+                            'attribute' => 'observaciones',
+                            'value' => $model->observaciones ?: '',
+                            'format' => 'ntext',
+                        ],
+                        [
+                            'attribute' => 'fecha_baja',
+                            'visible' => $model->estado_registro === 'Dado de baja',
+                            'value' => $model->fecha_baja ?: '',
+                        ],
+                        [
+                            'attribute' => 'motivo_baja',
+                            'visible' => $model->estado_registro === 'Dado de baja',
+                            'value' => $model->motivo_baja ?: '',
+                            'format' => 'ntext',
+                        ],
+                        'created_at',
+                        'updated_at',
+                    ],
+                ]) ?>
+            </div>
+        </div>
+    </div>
 
     <hr>
 
     <h2>Componentes del equipo</h2>
+
+    <?php if (!empty($model->componentes)): ?>
+        <p class="text-body-secondary">
+            Registra las altas, reemplazos o retiros desde un mantenimiento para conservar su motivo e historial.
+        </p>
+    <?php endif; ?>
 
     <?php if (empty($model->componentes)): ?>
 
@@ -119,7 +143,6 @@ $this->params['breadcrumbs'][] = $this->title;
                         <th>Capacidad</th>
                         <th>Estado</th>
                         <th>Observaciones</th>
-                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -132,25 +155,6 @@ $this->params['breadcrumbs'][] = $this->title;
                             <td><?= Html::encode($componente->capacidad ?? '') ?></td>
                             <td><?= Html::encode($componente->estado) ?></td>
                             <td><?= Html::encode($componente->observaciones ?? '') ?></td>
-                            <td>
-                                <?= Html::a(
-                                    'Editar',
-                                    ['/componente/update', 'id' => $componente->id],
-                                    ['class' => 'btn btn-primary btn-sm']
-                                ) ?>
-
-                                <?= Html::a(
-                                    'Eliminar',
-                                    ['/componente/delete', 'id' => $componente->id],
-                                    [
-                                        'class' => 'btn btn-danger btn-sm',
-                                        'data' => [
-                                            'confirm' => '¿Seguro que deseas eliminar este componente?',
-                                            'method' => 'post',
-                                        ],
-                                    ]
-                                ) ?>
-                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -162,12 +166,6 @@ $this->params['breadcrumbs'][] = $this->title;
     <hr>
 
     <h2>Historial de diagnósticos</h2>
-
-    <?php if ($model->estado_registro === 'Activo'): ?>
-        <p>
-        
-        </p>
-    <?php endif; ?>
 
     <?php if (empty($model->diagnosticos)): ?>
 
@@ -257,12 +255,6 @@ $this->params['breadcrumbs'][] = $this->title;
                                     'Ver',
                                     ['/mantenimiento/view', 'id' => $mantenimiento->id],
                                     ['class' => 'btn btn-info btn-sm']
-                                ) ?>
-
-                                <?= Html::a(
-                                    'Editar',
-                                    ['/mantenimiento/update', 'id' => $mantenimiento->id],
-                                    ['class' => 'btn btn-primary btn-sm']
                                 ) ?>
                             </td>
                         </tr>

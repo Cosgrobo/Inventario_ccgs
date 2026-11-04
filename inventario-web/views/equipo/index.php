@@ -37,6 +37,23 @@ $this->params['breadcrumbs'][] = $this->title;
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
 
+            [
+                'label' => 'Foto',
+                'format' => 'raw',
+                'value' => static function (Equipo $model) {
+                    if ($model->foto_perfil) {
+                        return Html::img(Yii::getAlias('@web/' . $model->foto_perfil), [
+                            'class' => 'equipo-avatar-lista',
+                            'alt' => 'Foto de ' . $model->codigo,
+                        ]);
+                    }
+
+                    return Html::tag('div', '&#128187;', [
+                        'class' => 'equipo-avatar-lista',
+                        'aria-label' => 'Sin foto',
+                    ]);
+                },
+            ],
             'id',
             'codigo',
             'tipo',

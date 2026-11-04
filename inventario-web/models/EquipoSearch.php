@@ -17,8 +17,8 @@ class EquipoSearch extends Equipo
     public function rules()
     {
         return [
-            [['id', 'created_at', 'updated_at'], 'integer'],
-            [['codigo', 'tipo', 'fabricante', 'modelo', 'numero_serie', 'ubicacion', 'sistema_operativo_actual', 'estado_general', 'observaciones', 'fecha_baja', 'motivo_baja'], 'safe'],
+            [['id'], 'integer'],
+            [['codigo', 'tipo', 'fabricante', 'modelo', 'numero_serie', 'ubicacion', 'sistema_operativo_actual', 'estado_general', 'observaciones', 'fecha_baja', 'motivo_baja', 'created_at', 'updated_at'], 'safe'],
         ];
     }
 

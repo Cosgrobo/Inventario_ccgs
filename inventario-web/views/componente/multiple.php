@@ -8,7 +8,9 @@ use yii\widgets\ActiveForm;
 /** @var app\models\Equipo $equipo */
 /** @var app\models\Componente[] $componentes */
 
-$this->title = 'Inventario de componentes: ' . $equipo->codigo;
+$modoEdicion = $modoEdicion ?? false;
+$this->title = ($modoEdicion ? 'Administrar componentes: ' : 'Inventario de componentes: ')
+    . $equipo->codigo;
 $this->params['breadcrumbs'][] = [
     'label' => 'Equipos',
     'url' => ['/equipo/index'],
@@ -45,8 +47,9 @@ $estados = [
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        Registra los componentes que hayas identificado.
-        Puedes dejar vacíos los datos que todavía no conozcas.
+        <?= $modoEdicion
+            ? 'Los componentes actuales aparecen precargados. Modifica sus datos, quita los que ya no forman parte del equipo o agrega otros.'
+            : 'Registra los componentes que hayas identificado. Puedes dejar vacíos los datos que todavía no conozcas.' ?>
     </p>
 
     <p>
@@ -66,6 +69,8 @@ $estados = [
 
             <div class="fila-componente panel panel-default"
                  style="border: 1px solid #ddd; border-radius: 6px; padding: 15px; margin-bottom: 15px;">
+
+                <?= Html::activeHiddenInput($componente, "[$i]id") ?>
 
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <h4>Componente <?= $i + 1 ?></h4>
@@ -118,7 +123,7 @@ $estados = [
     <hr>
 
     <div class="form-group">
-        <?= Html::submitButton('Guardar componentes', [
+        <?= Html::submitButton($modoEdicion ? 'Guardar cambios' : 'Guardar componentes', [
             'class' => 'btn btn-success',
         ]) ?>
 

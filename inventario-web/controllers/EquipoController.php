@@ -7,6 +7,9 @@ use app\models\EquipoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\UploadedFile;
+use yii\helpers\FileHelper;
+use Yii;
 
 /**
  * EquipoController implements the CRUD actions for Equipo model.
@@ -89,8 +92,34 @@ class EquipoController extends Controller
         $model = new Equipo();
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
+            if ($model->load($this->request->post())) {
+                $model->foto_perfil = null;
+                $model->fotoArchivo = UploadedFile::getInstance($model, 'fotoArchivo');
+
+                if ($model->validate()) {
+                    if ($model->fotoArchivo === null) {
+                        $model->addError('fotoArchivo', 'Selecciona una foto del equipo.');
+                    } else {
+                        $model->foto_perfil = $this->rutaFoto($model->fotoArchivo);
+                        $rutaFisica = Yii::getAlias('@webroot/' . $model->foto_perfil);
+                        FileHelper::createDirectory(dirname($rutaFisica));
+
+                        if ($model->fotoArchivo->saveAs($rutaFisica)) {
+                            $model->fotoArchivo = null;
+
+                            if ($model->save(false)) {
+                                return $this->redirect(['view', 'id' => $model->id]);
+                            }
+
+                            $this->eliminarFoto($model->foto_perfil);
+                            $model->foto_perfil = null;
+                            $model->addError('fotoArchivo', 'No se pudo guardar el registro del equipo.');
+                        } else {
+                            $model->foto_perfil = null;
+                            $model->addError('fotoArchivo', 'No se pudo guardar la foto en el servidor.');
+                        }
+                    }
+                }
             }
         } else {
             $model->loadDefaultValues();
@@ -112,8 +141,41 @@ class EquipoController extends Controller
     {
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            $fotoAnterior = $model->getOldAttribute('foto_perfil');
+            $model->foto_perfil = $fotoAnterior;
+            $model->fotoArchivo = UploadedFile::getInstance($model, 'fotoArchivo');
+
+            if ($model->validate()) {
+                $rutaNueva = null;
+                if ($model->fotoArchivo !== null) {
+                    $model->foto_perfil = $this->rutaFoto($model->fotoArchivo);
+                    $rutaFisica = Yii::getAlias('@webroot/' . $model->foto_perfil);
+                    FileHelper::createDirectory(dirname($rutaFisica));
+
+                    if (!$model->fotoArchivo->saveAs($rutaFisica)) {
+                        $model->foto_perfil = $fotoAnterior;
+                        $model->addError('fotoArchivo', 'No se pudo guardar la foto en el servidor.');
+                        return $this->render('update', ['model' => $model]);
+                    }
+                    $rutaNueva = $model->foto_perfil;
+                    $model->fotoArchivo = null;
+                }
+
+                if ($model->save(false)) {
+                    if ($rutaNueva !== null && $fotoAnterior !== $rutaNueva) {
+                        $this->eliminarFoto($fotoAnterior);
+                    }
+
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
+
+                if ($rutaNueva !== null) {
+                    $this->eliminarFoto($rutaNueva);
+                    $model->foto_perfil = $fotoAnterior;
+                }
+                $model->addError('fotoArchivo', 'No se pudieron guardar los cambios del equipo.');
+            }
         }
 
         return $this->render('update', [
@@ -150,5 +212,31 @@ class EquipoController extends Controller
         }
 
         throw new NotFoundHttpException('The requested page does not exist.');
+    }
+
+    private function rutaFoto(UploadedFile $foto): string
+    {
+        return 'uploads/equipos/'
+            . Yii::$app->security->generateRandomString(24)
+            . '.' . strtolower($foto->extension);
+    }
+
+    private function eliminarFoto(?string $rutaRelativa): void
+    {
+        if ($rutaRelativa === null || !str_starts_with($rutaRelativa, 'uploads/equipos/')) {
+            return;
+        }
+
+        $directorio = realpath(Yii::getAlias('@webroot/uploads/equipos'));
+        $rutaFisica = realpath(Yii::getAlias('@webroot/' . $rutaRelativa));
+
+        if (
+            $directorio !== false
+            && $rutaFisica !== false
+            && is_file($rutaFisica)
+            && str_starts_with($rutaFisica, $directorio . DIRECTORY_SEPARATOR)
+        ) {
+            unlink($rutaFisica);
+        }
     }
 }
