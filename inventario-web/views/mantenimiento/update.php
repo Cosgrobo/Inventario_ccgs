@@ -5,14 +5,17 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Mantenimiento $model */
 
-$this->title = 'Update Mantenimiento: ' . $model->id;
+$this->title = 'Editar mantenimiento #' . $model->id;
 $this->params['breadcrumbs'][] = ['label' => 'Mantenimientos'];
 $this->params['breadcrumbs'][] = ['label' => $model->id];
-$this->params['breadcrumbs'][] = 'Update';
+    $this->params['breadcrumbs'][] = 'Editar';
 ?>
 <div class="mantenimiento-update">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <header class="mb-4">
+        <h1><?= Html::encode($this->title) ?></h1>
+        <p class="lead text-muted">Actualiza la información registrada del mantenimiento.</p>
+    </header>
 
     <?= $this->render('_form', [
         'model' => $model,

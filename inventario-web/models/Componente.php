@@ -14,6 +14,7 @@ use Yii;
  * @property string|null $modelo
  * @property string|null $numero_serie
  * @property string|null $capacidad
+ * @property int|null $cantidad_modulos
  * @property string $estado
  * @property string|null $observaciones
  *
@@ -37,9 +38,11 @@ class Componente extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['marca', 'modelo', 'numero_serie', 'capacidad', 'observaciones'], 'default', 'value' => null],
+            [['marca', 'modelo', 'numero_serie', 'capacidad', 'observaciones', 'cantidad_modulos'], 'default', 'value' => null],
             [['equipo_id', 'tipo', 'estado'], 'required'],
             [['equipo_id'], 'integer'],
+            [['cantidad_modulos'], 'required', 'when' => static fn (self $model) => strtoupper(trim((string) $model->tipo)) === 'RAM'],
+            [['cantidad_modulos'], 'integer', 'min' => 1],
             [['observaciones'], 'string'],
             [['tipo'], 'string', 'max' => 40],
             [['marca', 'modelo', 'numero_serie'], 'string', 'max' => 100],
@@ -62,6 +65,7 @@ class Componente extends \yii\db\ActiveRecord
             'modelo' => 'Modelo',
             'numero_serie' => 'Numero Serie',
             'capacidad' => 'Capacidad',
+            'cantidad_modulos' => 'Número de módulos RAM',
             'estado' => 'Estado',
             'observaciones' => 'Observaciones',
         ];
@@ -75,6 +79,15 @@ class Componente extends \yii\db\ActiveRecord
     public function getEquipo()
     {
         return $this->hasOne(Equipo::class, ['id' => 'equipo_id']);
+    }
+
+    public function beforeValidate()
+    {
+        if (strtoupper(trim((string) $this->tipo)) !== 'RAM') {
+            $this->cantidad_modulos = null;
+        }
+
+        return parent::beforeValidate();
     }
 
 }

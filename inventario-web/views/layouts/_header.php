@@ -13,37 +13,19 @@ $items = [
         'label' => 'Home',
         'url' => ['/site/index'],
     ],
-    [
-        'label' => 'About',
-        'url' => ['/site/about'],
-    ],
-    [
-        'label' => 'Contact',
-        'url' => ['/site/contact'],
-    ],
-    [
-        'label' => 'Login',
-        'url' => ['/site/login'],
-        'visible' => Yii::$app->user->isGuest,
-    ],
-    [
-        'label' => 'Logout (' . Html::encode(Yii::$app->user->identity?->username ?? '') . ')',
-        'url' => ['/site/logout'],
-        'linkOptions' => [
-            'data-method' => 'post',
-            'class' => 'nav-link logout',
-        ],
-        'visible' => !Yii::$app->user->isGuest,
-    ],
 ];
 
 ?>
 <header id="header">
     <?php NavBar::begin(
         [
-            'brandLabel' => Yii::$app->name,
+            'brandImage' => '@web/images/ICONO-CCGS.ico',
+            'brandImageOptions' => [
+                'class' => 'ccgs-navbar-icon',
+                'alt' => 'CCGS',
+            ],
             'brandUrl' => Yii::$app->homeUrl,
-            'options' => ['class' => 'navbar-expand-md navbar-dark bg-dark fixed-top']
+            'options' => ['class' => 'navbar-expand-md navbar-light fixed-top ccgs-liquid-navbar']
         ],
     ) ?>
     <?= Nav::widget(
@@ -54,11 +36,17 @@ $items = [
         ],
     ) ?>
     <?= Html::button(
-        '&#127769;',
+        Html::img('@web/images/moon.svg', [
+            'class' => 'theme-mode-icon theme-mode-icon-moon',
+            'alt' => '',
+            'aria-hidden' => 'true',
+        ]),
         [
             'id' => 'theme-toggle',
             'class' => 'btn btn-link nav-link fs-5',
             'aria-label' => 'Switch to dark mode',
+            'data-moon-icon' => Yii::getAlias('@web/images/moon.svg'),
+            'data-sun-icon' => Yii::getAlias('@web/images/sun-fill.svg'),
         ],
     ) ?>
     <?php NavBar::end() ?>

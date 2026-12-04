@@ -21,9 +21,9 @@ class MantenimientoComponente extends ActiveRecord
                 'componente_anterior_id', 'componente_nuevo_id',
                 'tipo_anterior', 'marca_anterior', 'modelo_anterior',
                 'numero_serie_anterior', 'capacidad_anterior', 'estado_anterior',
-                'observaciones_anterior', 'tipo_nuevo', 'marca_nueva',
+                'cantidad_modulos_anterior', 'observaciones_anterior', 'tipo_nuevo', 'marca_nueva',
                 'modelo_nuevo', 'numero_serie_nuevo', 'capacidad_nueva',
-                'estado_nuevo', 'observaciones_nuevas',
+                'cantidad_modulos_nuevo', 'estado_nuevo', 'observaciones_nuevas',
             ], 'default', 'value' => null],
             [['mantenimiento_id'], 'required'],
             [['accion'], 'required',
@@ -52,6 +52,7 @@ class MantenimientoComponente extends ActiveRecord
                 }",
             ],
             [['mantenimiento_id', 'componente_anterior_id', 'componente_nuevo_id'], 'integer'],
+            [['cantidad_modulos_anterior', 'cantidad_modulos_nuevo'], 'integer', 'min' => 1],
             [['motivo', 'observaciones_anterior', 'observaciones_nuevas'], 'string'],
             [['accion'], 'in', 'range' => ['Agregar', 'Reemplazar', 'Retirar']],
             [['tipo_anterior', 'tipo_nuevo'], 'string', 'max' => 40],
@@ -73,6 +74,15 @@ class MantenimientoComponente extends ActiveRecord
                 var accion = $('#' + attribute.id).closest('.cambio-componente').find('.accion-componente').val();
                 return accion === 'Agregar' || accion === 'Reemplazar';
             }"],
+            [['cantidad_modulos_nuevo'], 'required', 'when' => function ($model) {
+                return in_array($model->accion, ['Agregar', 'Reemplazar'], true)
+                    && $model->tipo_nuevo === 'RAM';
+            }, 'whenClient' => "function (attribute, value) {
+                var fila = $('#' + attribute.id).closest('.cambio-componente');
+                var accion = fila.find('.accion-componente').val();
+                var tipo = fila.find('.tipo-componente-nuevo').val();
+                return (accion === 'Agregar' || accion === 'Reemplazar') && tipo === 'RAM';
+            }"],
             [['mantenimiento_id'], 'exist', 'skipOnError' => true,
                 'targetClass' => Mantenimiento::class, 'targetAttribute' => ['mantenimiento_id' => 'id']],
             [['componente_anterior_id'], 'exist', 'skipOnError' => true,
@@ -88,6 +98,7 @@ class MantenimientoComponente extends ActiveRecord
             'accion' => 'Cambio',
             'componente_anterior_id' => 'Componente actual',
             'tipo_nuevo' => 'Tipo del componente nuevo',
+            'cantidad_modulos_nuevo' => 'Número de módulos RAM nuevos',
             'marca_nueva' => 'Marca nueva',
             'modelo_nuevo' => 'Modelo nuevo',
             'numero_serie_nuevo' => 'Número de serie nuevo',
@@ -117,7 +128,7 @@ class MantenimientoComponente extends ActiveRecord
     {
         foreach ([
             'componente_anterior_id', 'tipo_nuevo', 'marca_nueva', 'modelo_nuevo',
-            'numero_serie_nuevo', 'capacidad_nueva', 'estado_nuevo',
+            'numero_serie_nuevo', 'capacidad_nueva', 'cantidad_modulos_nuevo', 'estado_nuevo',
             'observaciones_nuevas', 'motivo',
         ] as $atributo) {
             if ($this->$atributo !== null && $this->$atributo !== '') {

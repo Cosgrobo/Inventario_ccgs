@@ -149,6 +149,10 @@ class ComponenteController extends Controller
             $componentes = [];
 
             foreach ($filas as $fila) {
+                if (!is_array($fila) || $this->filaComponenteVacia($fila)) {
+                    continue;
+                }
+
                 $componente = new Componente();
                 $componente->equipo_id = $equipo->id;
 
@@ -158,6 +162,13 @@ class ComponenteController extends Controller
             }
 
             $validos = !empty($componentes);
+            $sinComponentes = !$validos;
+            if (!$validos) {
+                $componente = new Componente();
+                $componente->equipo_id = $equipo->id;
+                $componente->addError('tipo', 'Agrega al menos un componente antes de guardar.');
+                $componentes[] = $componente;
+            }
 
             foreach ($componentes as $componente) {
                 $componente->equipo_id = $equipo->id;
@@ -165,6 +176,10 @@ class ComponenteController extends Controller
                 if (!$componente->validate()) {
                     $validos = false;
                 }
+            }
+
+            if ($sinComponentes) {
+                $componentes[0]->addError('tipo', 'Agrega al menos un componente antes de guardar.');
             }
 
             if ($validos) {
@@ -222,9 +237,13 @@ class ComponenteController extends Controller
             $filas = $post['Componente'] ?? [];
             $componentesActualizados = [];
             $idsConservados = [];
-            $validos = !empty($filas);
+            $validos = true;
 
             foreach ($filas as $indice => $fila) {
+                if (!is_array($fila) || (empty($fila['id']) && $this->filaComponenteVacia($fila))) {
+                    continue;
+                }
+
                 // Si la fila tiene ID, buscamos el componente existente.
                 if (!empty($fila['id'])) {
                     $componente = Componente::findOne([
@@ -251,6 +270,14 @@ class ComponenteController extends Controller
                     $validos = false;
                 }
 
+                $componentesActualizados[] = $componente;
+            }
+
+            if (!$componentesActualizados) {
+                $validos = false;
+                $componente = new Componente();
+                $componente->equipo_id = $equipo->id;
+                $componente->addError('tipo', 'Conserva o agrega al menos un componente antes de guardar.');
                 $componentesActualizados[] = $componente;
             }
 
@@ -315,5 +342,20 @@ class ComponenteController extends Controller
         }
 
         throw new NotFoundHttpException('The requested page does not exist.');
+    }
+
+    private function filaComponenteVacia(array $fila): bool
+    {
+        foreach ($fila as $atributo => $valor) {
+            if ($atributo === 'id') {
+                continue;
+            }
+
+            if (trim((string) $valor) !== '') {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

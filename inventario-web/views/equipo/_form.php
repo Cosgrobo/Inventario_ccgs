@@ -6,71 +6,162 @@ use yii\widgets\ActiveForm;
 /** @var yii\web\View $this */
 /** @var app\models\Equipo $model */
 /** @var yii\widgets\ActiveForm $form */
+
+$this->registerCss(<<<'CSS'
+.equipo-form-page { max-width: 1180px; margin: 0 auto 2rem; }
+.equipo-form-section {
+    overflow: hidden;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    box-shadow: 0 .25rem .9rem rgba(31, 45, 61, .045);
+}
+.equipo-form-section > .card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--bs-border-color);
+    background: linear-gradient(110deg, var(--bs-body-bg), var(--bs-tertiary-bg));
+}
+.equipo-form-section > .card-header h2 { margin: 0; font-size: 1.1rem; font-weight: 650; }
+.equipo-form-section > .card-body { padding: 1.25rem; }
+.equipo-foto-card { position: sticky; top: 5.5rem; }
+.equipo-file-picker {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-bottom: .4rem;
+    text-align: left;
+}
+.equipo-file-picker .btn { flex: 1 1 auto; }
+.equipo-file-field { position: relative; margin: 0 !important; }
+.equipo-file-input {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+.equipo-file-field:focus-within + .equipo-file-picker .equipo-file-label {
+    outline: 3px solid var(--bs-focus-ring-color);
+    outline-offset: 2px;
+}
+.equipo-file-name {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 9rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
+    color: var(--bs-secondary-color);
+    font-size: .9rem;
+}
+.equipo-file-help { display: block; text-align: left; }
+.equipo-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+@media (max-width: 991.98px) { .equipo-foto-card { position: static; } }
+@media (max-width: 575.98px) {
+    .equipo-form-section > .card-body { padding: 1rem; }
+    .equipo-form-actions { align-items: stretch; flex-direction: column; }
+    .equipo-form-actions .btn { width: 100%; }
+}
+CSS);
 ?>
 
-<div class="equipo-form">
+<div class="equipo-form equipo-form-page">
 
     <?php $form = ActiveForm::begin([
         'options' => ['enctype' => 'multipart/form-data'],
     ]); ?>
 
+    <?= $form->errorSummary($model, [
+        'class' => 'alert alert-danger',
+        'header' => 'No se pudo guardar el equipo. Revisa estos datos:',
+    ]) ?>
+
     <div class="row g-4 align-items-start">
         <div class="col-12 col-lg-8">
 
-    <?= $form->field($model, 'codigo')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'tipo')->dropDownList([ 'Computadora de escritorio' => 'Computadora de escritorio',
-    'Laptop' => 'Laptop',
-    'Servidor' => 'Servidor',
-    'Cliente ligero' => 'Cliente ligero',], 
-    ['prompt' => 'Selecciona el tipo de equipo']) ?>
-
-    <?= $form->field($model, 'fabricante')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'modelo')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'numero_serie')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'ubicacion')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'sistema_operativo_actual')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'estado_general')->dropDownList([
-    'Funcionando' => 'Funcionando',
-    'En revisión' => 'En revisión',
-    'En mantenimiento' => 'En mantenimiento',
-    'Fuera de servicio' => 'Fuera de servicio',],
-    ['prompt' => 'Selecciona el estado']) ?>
-
-    <?= $form->field($model, 'estado_registro')->dropDownList([
-        'Activo' => 'Activo',
-        'Dado de baja' => 'Dado de baja',
-        ], [
-        'id' => 'estado-registro',
-        'prompt' => 'Selecciona la situación',]) 
-    ?>
-
-    <?= $form->field($model, 'observaciones')->textarea(['rows' => 6]) ?>
-
-
-   <div id="seccion-baja" style="display: none;" disabled>
-    <?= $form->field($model, 'fecha_baja')->textInput([
-        'type' => 'date',
-        'readonly' => true,
-    ]) ?>
-
-    <?= $form->field($model, 'motivo_baja')->textarea([
-        'rows' => 4,
-    ]) ?>
-
-    </div>
+            <section class="card equipo-form-section">
+                <div class="card-header">
+                    <h2>1. Información del equipo</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <?= $form->field($model, 'codigo')->textInput([
+                                'maxlength' => true,
+                                'placeholder' => 'Ej. EQ-001',
+                            ]) ?>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <?= $form->field($model, 'tipo')->dropDownList([
+                                'Computadora de escritorio' => 'Computadora de escritorio',
+                                'Laptop' => 'Laptop',
+                                'Servidor' => 'Servidor',
+                                'Cliente ligero' => 'Cliente ligero',
+                            ], ['prompt' => 'Selecciona el tipo de equipo']) ?>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <?= $form->field($model, 'fabricante')->textInput([
+                                'maxlength' => true,
+                                'placeholder' => 'Ej. Dell, Lenovo, HP',
+                            ]) ?>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <?= $form->field($model, 'modelo')->textInput(['maxlength' => true]) ?>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <?= $form->field($model, 'numero_serie')->textInput(['maxlength' => true]) ?>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <?= $form->field($model, 'ubicacion')->textInput([
+                                'maxlength' => true,
+                                'placeholder' => 'Área o espacio físico',
+                            ]) ?>
+                        </div>
+                        <div class="col-12">
+                            <?= $form->field($model, 'sistema_operativo_actual')->textInput([
+                                'maxlength' => true,
+                                'placeholder' => 'Ej. Windows 11, Ubuntu 24.04',
+                            ]) ?>
+                        </div>
+                        <?php if (!$model->isNewRecord): ?>
+                            <div class="col-12 col-md-6">
+                                <?= $form->field($model, 'estado_general')->dropDownList([
+                                    'Funcionando' => 'Funcionando',
+                                    'En revisión' => 'En revisión',
+                                    'En mantenimiento' => 'En mantenimiento',
+                                    'Fuera de servicio' => 'Fuera de servicio',
+                                ], ['prompt' => 'Selecciona el estado']) ?>
+                            </div>
+                        <?php endif; ?>
+                        <div class="col-12">
+                            <?= $form->field($model, 'observaciones')->textarea([
+                                'rows' => 4,
+                                'placeholder' => 'Agrega detalles que ayuden a identificar o localizar el equipo...',
+                            ]) ?>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
         </div>
 
         <aside class="col-12 col-lg-4">
-            <div class="card h-100">
+            <section class="card equipo-form-section equipo-foto-card">
+                <div class="card-header">
+                    <h2>2. Foto del equipo</h2>
+                </div>
                 <div class="card-body text-center">
-                    <h2 class="h5 mb-3">Foto del equipo</h2>
 
                     <?php if ($model->foto_perfil): ?>
                         <?= Html::img(Yii::getAlias('@web/' . $model->foto_perfil), [
@@ -89,15 +180,31 @@ use yii\widgets\ActiveForm;
                         ]) ?>
                     <?php endif; ?>
 
-                    <?= $form->field($model, 'fotoArchivo')->fileInput([
+                    <?= $form->field($model, 'fotoArchivo', [
+                        'options' => ['class' => 'equipo-file-field'],
+                    ])->fileInput([
                         'accept' => '.jpg,.jpeg,.png,image/jpeg,image/png',
                         'capture' => 'environment',
                         'id' => 'equipo-fotoarchivo',
-                    ])->hint('Foto JPG o PNG. Tamaño máximo: 5 MB.' . ($model->isNewRecord ? ' Obligatoria para registrar el equipo.' : ' Deja vacío para conservar la foto actual.')) ?>
-
-                    <button type="button" id="abrir-camara-equipo" class="btn btn-outline-primary w-100">
-                        Tomar foto con la cámara
-                    </button>
+                        'class' => 'equipo-file-input',
+                        'aria-label' => 'Seleccionar foto del equipo',
+                    ])->label(false)->hint(false) ?>
+                    <div class="equipo-file-picker">
+                        <?= Html::label('Elegir foto', 'equipo-fotoarchivo', [
+                            'class' => 'btn btn-outline-primary equipo-file-label mb-0',
+                        ]) ?>
+                        <button type="button" id="abrir-camara-equipo" class="btn btn-outline-primary">
+                            Tomar foto con la cámara
+                        </button>
+                    </div>
+                    <span id="nombre-foto-equipo" class="equipo-file-name d-block mb-2" aria-live="polite">
+                        <?= $model->isNewRecord
+                            ? 'No se ha seleccionado ninguna foto'
+                            : 'No se ha seleccionado una foto nueva' ?>
+                    </span>
+                    <small class="equipo-file-help text-muted mb-3">
+                        Foto JPG o PNG. Tamaño máximo: 5 MB.<?= $model->isNewRecord ? ' Obligatoria para registrar el equipo.' : ' Deja vacío para conservar la foto actual.' ?>
+                    </small>
 
                     <div id="captura-camara-equipo" class="mt-3 d-none">
                         <video id="video-camara-equipo" class="equipo-camera-preview" autoplay playsinline></video>
@@ -112,58 +219,30 @@ use yii\widgets\ActiveForm;
                     </div>
                     <div id="error-camara-equipo" class="text-danger mt-2" role="alert"></div>
                 </div>
-            </div>
+            </section>
         </aside>
     </div>
 
-    <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+    <div class="equipo-form-actions">
+        <?= Html::submitButton($model->isNewRecord ? 'Guardar equipo' : 'Guardar cambios', [
+            'class' => 'btn btn-success btn-lg',
+        ]) ?>
+        <?= Html::a(
+            $model->isNewRecord ? 'Volver a equipos' : 'Cancelar',
+            $model->isNewRecord ? ['/equipo/index'] : ['/equipo/view', 'id' => $model->id],
+            ['class' => 'btn btn-outline-secondary']
+        ) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
 
 
     <?php
-    $script = <<<'JS'
-    function actualizarSeccionBaja() {
-        const estado = document.getElementById('estado-registro');
-        const seccion = document.getElementById('seccion-baja');
-
-        if (!estado || !seccion) {
-            return;
-        }
-
-        const mostrar = estado.value === 'Dado de baja';
-
-        seccion.style.display = mostrar ? 'block' : 'none';
-
-        const fechaBaja = document.getElementById('equipo-fecha_baja');
-        if (mostrar && fechaBaja && !fechaBaja.value) {
-            const hoy = new Date();
-            const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-            const dia = String(hoy.getDate()).padStart(2, '0');
-            fechaBaja.value = hoy.getFullYear() + '-' + mes + '-' + dia;
-        }
-
-        seccion.querySelectorAll('input, textarea, select').forEach(function (campo) {
-            campo.disabled = !mostrar;
-        });
-    }
-
-    document.getElementById('estado-registro')
-        ?.addEventListener('change', actualizarSeccionBaja);
-
-    actualizarSeccionBaja();
-    JS;
-
-    $this->registerJs($script);
-    ?>
-
-    <?php
     $previewScript = <<<'JS'
     (function () {
         const input = document.getElementById('equipo-fotoarchivo');
         const preview = document.getElementById('vista-previa-foto-equipo');
+        const nombreFoto = document.getElementById('nombre-foto-equipo');
         const marco = document.getElementById('marco-foto-equipo');
         const abrir = document.getElementById('abrir-camara-equipo');
         const captura = document.getElementById('captura-camara-equipo');
@@ -206,6 +285,10 @@ use yii\widgets\ActiveForm;
             const archivo = input.files && input.files[0];
             if (!archivo) {
                 return;
+            }
+            if (nombreFoto) {
+                nombreFoto.textContent = archivo.name;
+                nombreFoto.title = archivo.name;
             }
             mensaje.textContent = '';
             mostrarFoto(archivo);

@@ -3,12 +3,16 @@
 namespace app\models;
 
 use Yii;
+use yii\web\UploadedFile;
 
 /**
  * Modelo para la tabla mantenimiento.
  */
 class Mantenimiento extends \yii\db\ActiveRecord
 {
+    /** @var UploadedFile[] */
+    public $evidenciasArchivos = [];
+
     public static function tableName()
     {
         return 'mantenimiento';
@@ -22,7 +26,8 @@ class Mantenimiento extends \yii\db\ActiveRecord
                 'default',
                 'value' => null,
             ],
-            [['incluyo_mejora', 'verifico_funcionamiento'], 'default', 'value' => 0],
+            [['incluyo_mejora', 'verifico_funcionamiento', 'cambio_sistema_operativo'], 'default', 'value' => 0],
+            [['sistema_operativo_nuevo'], 'default', 'value' => null],
             [
                 ['equipo_id', 'fecha', 'tipo'],
                 'required',
@@ -39,7 +44,21 @@ class Mantenimiento extends \yii\db\ActiveRecord
             ],
             [['tipo'], 'string', 'max' => 50],
             [['tipo'], 'in', 'range' => ['Preventivo', 'Correctivo', 'Mixto', 'Mejora']],
-            [['incluyo_mejora', 'verifico_funcionamiento'], 'boolean'],
+            [['incluyo_mejora', 'verifico_funcionamiento', 'cambio_sistema_operativo'], 'boolean'],
+            [['sistema_operativo_nuevo'], 'string', 'max' => 100],
+            [['sistema_operativo_nuevo'], 'required',
+                'when' => static fn (self $model) => (bool) $model->cambio_sistema_operativo,
+                'whenClient' => "function () { return document.getElementById('mantenimiento-cambio_sistema_operativo').value === '1'; }",
+            ],
+            [['evidenciasArchivos'], 'file',
+                'skipOnEmpty' => true,
+                'extensions' => ['jpg', 'jpeg', 'png'],
+                'maxSize' => 5 * 1024 * 1024,
+                'maxFiles' => 10,
+                'tooBig' => 'Cada foto debe pesar como máximo 5 MB.',
+                'wrongExtension' => 'Las evidencias deben ser fotos JPG o PNG.',
+                'tooMany' => 'Puedes adjuntar un máximo de 10 fotos.',
+            ],
             [
                 ['equipo_id'],
                 'exist',
@@ -59,6 +78,8 @@ class Mantenimiento extends \yii\db\ActiveRecord
             'tipo' => 'Tipo de mantenimiento',
             'incluyo_mejora' => '¿Incluyó una mejora adicional?',
             'verifico_funcionamiento' => '¿Se verificó el funcionamiento al terminar?',
+            'cambio_sistema_operativo' => '¿Se cambió el sistema operativo?',
+            'sistema_operativo_nuevo' => 'Sistema operativo instalado',
             'descripcion' => 'Descripción del trabajo realizado',
             'resultado' => 'Resultado',
             'pendientes' => 'Trabajos pendientes',
@@ -93,6 +114,12 @@ class Mantenimiento extends \yii\db\ActiveRecord
 
     public function beforeValidate()
     {
+        if (!$this->cambio_sistema_operativo) {
+            $this->sistema_operativo_nuevo = null;
+        } elseif ($this->sistema_operativo_nuevo !== null) {
+            $this->sistema_operativo_nuevo = trim((string) $this->sistema_operativo_nuevo);
+        }
+
         if ($this->tipo === 'Mejora') {
             $this->incluyo_mejora = 1;
         }

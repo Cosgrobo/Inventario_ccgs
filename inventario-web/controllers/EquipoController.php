@@ -4,6 +4,9 @@ namespace app\controllers;
 
 use app\models\Equipo;
 use app\models\EquipoSearch;
+use app\models\Diagnostico;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -52,6 +55,77 @@ class EquipoController extends Controller
         ]);
     }
 
+    public function actionPdf()
+    {
+        $searchModel = new EquipoSearch();
+        $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->pagination = false;
+        $equipos = $dataProvider->getModels();
+
+        $idsEquipos = array_map(static fn (Equipo $equipo) => $equipo->id, $equipos);
+        $idsConDiagnosticoInicial = $idsEquipos
+            ? Diagnostico::find()
+                ->select('equipo_id')
+                ->where(['tipo' => 'Diagnóstico inicial'])
+                ->andWhere(['equipo_id' => $idsEquipos])
+                ->column()
+            : [];
+
+        $filtros = [];
+        foreach ([
+            'codigo',
+            'tipo',
+            'fabricante',
+            'modelo',
+            'numero_serie',
+            'ubicacion',
+            'sistema_operativo_actual',
+            'estado_general',
+        ] as $atributo) {
+            $valor = trim((string) $searchModel->$atributo);
+            if ($valor !== '') {
+                $filtros[] = $searchModel->getAttributeLabel($atributo) . ': ' . $valor;
+            }
+        }
+
+        $html = $this->renderPartial('pdf', [
+            'equipos' => $equipos,
+            'idsConDiagnosticoInicial' => $idsConDiagnosticoInicial,
+            'filtros' => $filtros,
+            'fechaEntrega' => Yii::$app->formatter->asDate('now', 'php:d/m/Y'),
+        ]);
+
+        $options = new Options();
+        $options->set('defaultFont', 'DejaVu Sans');
+        $options->set('isRemoteEnabled', false);
+        $options->set('chroot', Yii::getAlias('@webroot'));
+
+        $pdf = new Dompdf($options);
+        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->setPaper('A4', 'portrait');
+        $pdf->render();
+
+        $lienzo = $pdf->getCanvas();
+        $fuente = $pdf->getFontMetrics()->getFont('DejaVu Sans', 'normal');
+        $lienzo->page_text(
+            $lienzo->get_width() - 95,
+            $lienzo->get_height() - 16,
+            'Página {PAGE_NUM} de {PAGE_COUNT}',
+            $fuente,
+            7.5,
+            [0.4, 0.47, 0.53]
+        );
+
+        $nombreArchivo = 'lista-equipos-'
+            . Yii::$app->formatter->asDate('now', 'php:Y-m-d')
+            . '.pdf';
+
+        return Yii::$app->response->sendContentAsFile(
+            $pdf->output(),
+            $nombreArchivo,
+            ['mimeType' => 'application/pdf']
+        );
+    }
 
     public function actionBajas()
     {
@@ -96,6 +170,10 @@ class EquipoController extends Controller
                 $model->foto_perfil = null;
                 $model->fotoArchivo = UploadedFile::getInstance($model, 'fotoArchivo');
 
+                // El estado general solo se mostrará después del diagnóstico.
+                $model->estado_general = 'En revisión';
+                $model->estado_registro = 'Activo';
+
                 if ($model->validate()) {
                     if ($model->fotoArchivo === null) {
                         $model->addError('fotoArchivo', 'Selecciona una foto del equipo.');
@@ -123,6 +201,8 @@ class EquipoController extends Controller
             }
         } else {
             $model->loadDefaultValues();
+            $model->estado_general = 'En revisión';
+            $model->estado_registro = 'Activo';
         }
 
         return $this->render('create', [
@@ -140,8 +220,11 @@ class EquipoController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $situacionAdministrativaOriginal = $model->estado_registro;
 
         if ($this->request->isPost && $model->load($this->request->post())) {
+            // La situación administrativa se cambia desde el flujo de diagnóstico.
+            $model->estado_registro = $situacionAdministrativaOriginal;
             $fotoAnterior = $model->getOldAttribute('foto_perfil');
             $model->foto_perfil = $fotoAnterior;
             $model->fotoArchivo = UploadedFile::getInstance($model, 'fotoArchivo');

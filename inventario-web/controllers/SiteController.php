@@ -6,7 +6,10 @@ namespace app\controllers;
 
 use Yii;
 use app\models\ContactForm;
+use app\models\Diagnostico;
+use app\models\Equipo;
 use app\models\LoginForm;
+use app\models\Mantenimiento;
 use yii\captcha\CaptchaAction;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
@@ -78,7 +81,92 @@ class SiteController extends Controller
      */
     public function actionIndex(): string
     {
-        return $this->render('index');
+        $diagnosticosIniciales = Diagnostico::find()
+            ->select(['equipo_id'])
+            ->where(['tipo' => 'Diagnóstico inicial']);
+
+        $contarEstadoConfirmado = static function (string $estado) use ($diagnosticosIniciales): int {
+            $query = Equipo::find()
+                ->alias('e')
+                ->where([
+                    'e.estado_registro' => 'Activo',
+                    'e.estado_general' => $estado,
+                ]);
+
+            if ($estado !== 'Fuera de servicio') {
+                $query->andWhere(['in', 'e.id', clone $diagnosticosIniciales]);
+            }
+
+            return (int) $query->count();
+        };
+
+        $equiposSinEstadoAsignado = (int) Equipo::find()
+            ->alias('e')
+            ->where(['e.estado_registro' => 'Activo'])
+            ->andWhere([
+                'or',
+                ['<>', 'e.estado_general', 'Fuera de servicio'],
+                ['e.estado_general' => null],
+            ])
+            ->andWhere(['not in', 'e.id', clone $diagnosticosIniciales])
+            ->count();
+
+        $estadosEquipo = [
+            'Sin estado asignado' => $equiposSinEstadoAsignado,
+            'Funcionando' => $contarEstadoConfirmado('Funcionando'),
+            'En revisión' => $contarEstadoConfirmado('En revisión'),
+            'En mantenimiento' => $contarEstadoConfirmado('En mantenimiento'),
+            'Fuera de servicio' => $contarEstadoConfirmado('Fuera de servicio'),
+        ];
+
+        $totalEquiposActivos = (int) Equipo::find()
+            ->where(['estado_registro' => 'Activo'])
+            ->count();
+
+        $equiposFueraDeServicio = (int) Equipo::find()
+            ->where([
+                'estado_registro' => 'Activo',
+                'estado_general' => 'Fuera de servicio',
+            ])
+            ->count();
+
+        $primerDiaDelMes = date('Y-m-01');
+        $ultimoDiaDelMes = date('Y-m-t');
+        $mantenimientosDelMes = (int) Mantenimiento::find()
+            ->where(['between', 'fecha', $primerDiaDelMes, $ultimoDiaDelMes])
+            ->count();
+
+        $mantenimientosRecientes = Mantenimiento::find()
+            ->with('equipo')
+            ->orderBy(['fecha' => SORT_DESC, 'id' => SORT_DESC])
+            ->limit(5)
+            ->all();
+
+        $diagnosticosRecientes = Diagnostico::find()
+            ->with('equipo')
+            ->orderBy(['fecha' => SORT_DESC, 'id' => SORT_DESC])
+            ->limit(5)
+            ->all();
+
+        $equiposPorAtender = Equipo::find()
+            ->where([
+                'estado_registro' => 'Activo',
+                'estado_general' => 'Fuera de servicio',
+            ])
+            ->orderBy(['updated_at' => SORT_DESC, 'id' => SORT_DESC])
+            ->limit(5)
+            ->all();
+
+        return $this->render('index', [
+            'estadosEquipo' => $estadosEquipo,
+            'equiposSinEstadoAsignado' => $equiposSinEstadoAsignado,
+            'totalEquiposActivos' => $totalEquiposActivos,
+            'equiposFueraDeServicio' => $equiposFueraDeServicio,
+            'mantenimientosDelMes' => $mantenimientosDelMes,
+            'mantenimientosRecientes' => $mantenimientosRecientes,
+            'diagnosticosRecientes' => $diagnosticosRecientes,
+            'equiposPorAtender' => $equiposPorAtender,
+        ]);
     }
 
     /**

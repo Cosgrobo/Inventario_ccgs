@@ -4,7 +4,9 @@ namespace app\models;
 
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
+use yii\db\Expression;
 use app\models\Equipo;
+use app\models\Diagnostico;
 
 /**
  * EquipoSearch represents the model behind the search form of `app\models\Equipo`.
@@ -41,7 +43,11 @@ class EquipoSearch extends Equipo
      */
     public function search($params, $formName = null)
     {
-        $query = Equipo::find()->andWhere(['estado_registro' => 'Activo']);;
+        $query = Equipo::find()
+            ->andWhere(['estado_registro' => 'Activo'])
+            ->orderBy(new Expression(
+                "CASE WHEN estado_general = 'Funcionando' THEN 0 ELSE 1 END, codigo ASC"
+            ));
 
         // add conditions that should always apply here
 
@@ -72,9 +78,21 @@ class EquipoSearch extends Equipo
             ->andFilterWhere(['like', 'numero_serie', $this->numero_serie])
             ->andFilterWhere(['like', 'ubicacion', $this->ubicacion])
             ->andFilterWhere(['like', 'sistema_operativo_actual', $this->sistema_operativo_actual])
-            ->andFilterWhere(['like', 'estado_general', $this->estado_general])
             ->andFilterWhere(['like', 'observaciones', $this->observaciones])
             ->andFilterWhere(['like', 'motivo_baja', $this->motivo_baja]);
+
+        if ($this->estado_general !== null && $this->estado_general !== '') {
+            $diagnosticosIniciales = Diagnostico::find()
+                ->select(['equipo_id'])
+                ->where(['tipo' => 'Diagnóstico inicial']);
+
+            if ($this->estado_general === 'Sin diagnóstico inicial') {
+                $query->andWhere(['not in', 'id', $diagnosticosIniciales]);
+            } else {
+                $query->andWhere(['in', 'id', $diagnosticosIniciales]);
+                $query->andFilterWhere(['like', 'estado_general', $this->estado_general]);
+            }
+        }
 
         return $dataProvider;
     }

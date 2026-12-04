@@ -39,9 +39,10 @@ class DiagnosticoComponente extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['componente_id', 'marca', 'modelo', 'numero_serie', 'capacidad', 'observaciones'], 'default', 'value' => null],
+            [['componente_id', 'marca', 'modelo', 'numero_serie', 'capacidad', 'cantidad_modulos', 'observaciones'], 'default', 'value' => null],
             [['diagnostico_id', 'tipo', 'estado'], 'required'],
             [['diagnostico_id', 'componente_id'], 'integer'],
+            [['cantidad_modulos'], 'integer', 'min' => 1],
             [['observaciones'], 'string'],
             [['tipo'], 'string', 'max' => 40],
             [['marca', 'modelo', 'numero_serie'], 'string', 'max' => 100],
@@ -66,6 +67,7 @@ class DiagnosticoComponente extends \yii\db\ActiveRecord
             'modelo' => 'Modelo',
             'numero_serie' => 'Numero Serie',
             'capacidad' => 'Capacidad',
+            'cantidad_modulos' => 'Número de módulos RAM',
             'estado' => 'Estado',
             'observaciones' => 'Observaciones',
         ];

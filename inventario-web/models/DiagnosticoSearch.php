@@ -41,7 +41,7 @@ class DiagnosticoSearch extends Diagnostico
      */
     public function search($params, $formName = null)
     {
-        $query = Diagnostico::find();
+        $query = Diagnostico::find()->with('equipo');
 
         // add conditions that should always apply here
 

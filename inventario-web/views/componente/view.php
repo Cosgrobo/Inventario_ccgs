@@ -35,7 +35,14 @@ $this->params['breadcrumbs'][] = $this->title;
             'marca',
             'modelo',
             'numero_serie',
-            'capacidad',
+            [
+                'attribute' => 'capacidad',
+                'format' => 'raw',
+                'value' => Html::encode($model->capacidad ?? '')
+                    . ($model->tipo === 'RAM' && $model->cantidad_modulos
+                        ? Html::tag('div', Html::encode($model->cantidad_modulos) . ' módulos', ['class' => 'small text-muted'])
+                        : ''),
+            ],
             'estado',
             'observaciones:ntext',
         ],

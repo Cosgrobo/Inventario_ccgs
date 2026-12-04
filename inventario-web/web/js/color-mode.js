@@ -21,7 +21,14 @@
     const updateToggle = theme => {
         const toggle = document.getElementById('theme-toggle')
         if (!toggle) return
-        toggle.textContent = theme === 'dark' ? '\u2600' : '\uD83C\uDF19'
+        const icon = document.createElement('img')
+        icon.className = theme === 'dark'
+            ? 'theme-mode-icon theme-mode-icon-sun'
+            : 'theme-mode-icon theme-mode-icon-moon'
+        icon.src = theme === 'dark' ? toggle.dataset.sunIcon : toggle.dataset.moonIcon
+        icon.alt = ''
+        icon.setAttribute('aria-hidden', 'true')
+        toggle.replaceChildren(icon)
         toggle.setAttribute(
             'aria-label',
             theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'

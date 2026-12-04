@@ -41,7 +41,7 @@ class MantenimientoSearch extends Mantenimiento
      */
     public function search($params, $formName = null)
     {
-        $query = Mantenimiento::find();
+        $query = Mantenimiento::find()->with('equipo');
 
         // add conditions that should always apply here
 
