@@ -337,7 +337,7 @@ a.desc:after {
 }
 
 .login-brand-panel {
-    background: linear-gradient(135deg, #40B3D8 0%, #3a9cbd 40%, #83C933 100%);
+    background: linear-gradient(135deg, #087fd1 0%, #0666ad 62%, #164c78 100%);
     position: relative;
     min-height: 480px;
 }
@@ -347,13 +347,13 @@ a.desc:after {
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(circle at 20% 80%, rgba(241, 138, 42, .25) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(131, 201, 51, .2) 0%, transparent 40%);
+        radial-gradient(circle at 20% 80%, rgba(255, 202, 40, .2) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(240, 90, 40, .24) 0%, transparent 40%);
     pointer-events: none;
 }
 
 .login-btn {
-    background: linear-gradient(135deg, #40B3D8, #3a9cbd);
+    background: linear-gradient(135deg, #f05a28, #d94717);
     border: none;
     font-weight: 600;
     letter-spacing: .02em;
@@ -439,8 +439,139 @@ a.desc:after {
 
 /* hero banner */
 .hero-banner {
-    background: linear-gradient(135deg, #83C933 0%, #3a9cbd 40%, #40B3D8 100%);
+    background: linear-gradient(125deg, #087fd1 0%, #0666ad 64%, #164c78 100%);
     position: relative;
+}
+
+/* Institutional palette shared by the application controls and accents. */
+:root,
+[data-bs-theme="light"] {
+    --ccgs-blue: #087fd1;
+    --ccgs-blue-deep: #0666ad;
+    --ccgs-orange: #f05a28;
+    --ccgs-orange-deep: #d94717;
+    --ccgs-yellow: #ffca28;
+    --bs-primary: var(--ccgs-blue);
+    --bs-primary-rgb: 8, 127, 209;
+    --bs-info: var(--ccgs-blue);
+    --bs-info-rgb: 8, 127, 209;
+    --bs-warning: var(--ccgs-yellow);
+    --bs-warning-rgb: 255, 202, 40;
+    --bs-link-color: var(--ccgs-blue-deep);
+    --bs-link-hover-color: var(--ccgs-orange-deep);
+    --bs-focus-ring-color: rgba(255, 202, 40, .45);
+}
+
+[data-bs-theme="dark"] {
+    --ccgs-blue: #168fe0;
+    --ccgs-blue-deep: #54b5f2;
+    --ccgs-orange: #ff7040;
+    --ccgs-orange-deep: #ff9a73;
+    --ccgs-yellow: #ffd34f;
+    --bs-primary: var(--ccgs-blue);
+    --bs-primary-rgb: 22, 143, 224;
+    --bs-info: var(--ccgs-blue);
+    --bs-info-rgb: 22, 143, 224;
+    --bs-warning: var(--ccgs-yellow);
+    --bs-warning-rgb: 255, 211, 79;
+    --bs-link-color: #76c5f6;
+    --bs-link-hover-color: #ff9a73;
+    --bs-focus-ring-color: rgba(255, 211, 79, .5);
+}
+
+.btn-primary,
+.btn-info {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--ccgs-blue);
+    --bs-btn-border-color: var(--ccgs-blue);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--ccgs-blue-deep);
+    --bs-btn-hover-border-color: var(--ccgs-blue-deep);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--ccgs-blue-deep);
+    --bs-btn-active-border-color: var(--ccgs-blue-deep);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--ccgs-blue);
+    --bs-btn-disabled-border-color: var(--ccgs-blue);
+}
+
+.btn-success {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--ccgs-orange);
+    --bs-btn-border-color: var(--ccgs-orange);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--ccgs-orange-deep);
+    --bs-btn-hover-border-color: var(--ccgs-orange-deep);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--ccgs-orange-deep);
+    --bs-btn-active-border-color: var(--ccgs-orange-deep);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--ccgs-orange);
+    --bs-btn-disabled-border-color: var(--ccgs-orange);
+}
+
+.btn-outline-primary,
+.btn-outline-info {
+    --bs-btn-color: var(--ccgs-blue-deep);
+    --bs-btn-border-color: var(--ccgs-blue);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--ccgs-blue);
+    --bs-btn-hover-border-color: var(--ccgs-blue);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--ccgs-blue-deep);
+    --bs-btn-active-border-color: var(--ccgs-blue-deep);
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--ccgs-orange-deep);
+    --bs-btn-border-color: var(--ccgs-orange);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--ccgs-orange);
+    --bs-btn-hover-border-color: var(--ccgs-orange);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--ccgs-orange-deep);
+    --bs-btn-active-border-color: var(--ccgs-orange-deep);
+}
+
+.btn-warning {
+    --bs-btn-color: #493600;
+    --bs-btn-bg: var(--ccgs-yellow);
+    --bs-btn-border-color: #e4b31c;
+    --bs-btn-hover-color: #302300;
+    --bs-btn-hover-bg: #f1b900;
+    --bs-btn-hover-border-color: #dca900;
+    --bs-btn-active-color: #302300;
+    --bs-btn-active-bg: #e8b000;
+    --bs-btn-active-border-color: #dca900;
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 .22rem var(--bs-focus-ring-color);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--ccgs-blue);
+}
+
+.form-check-input:checked,
+.progress-bar {
+    border-color: var(--ccgs-blue);
+    background-color: var(--ccgs-blue);
+}
+
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link:focus-visible {
+    color: var(--ccgs-blue-deep);
+}
+
+::selection {
+    color: #23303a;
+    background: var(--ccgs-yellow);
 }
 
 .hero-lead {
@@ -461,9 +592,9 @@ a.desc:after {
     inset: 0;
     border-radius: inherit;
     background:
-        radial-gradient(circle at 15% 85%, rgba(241, 138, 42, .3) 0%, transparent 45%),
-        radial-gradient(circle at 85% 15%, rgba(131, 201, 51, .25) 0%, transparent 40%),
-        radial-gradient(ellipse at 50% 50%, rgba(64, 179, 216, .15) 0%, transparent 60%);
+        radial-gradient(circle at 15% 85%, rgba(240, 90, 40, .3) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(255, 202, 40, .24) 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 50%, rgba(8, 127, 209, .15) 0%, transparent 60%);
     pointer-events: none;
 }
 

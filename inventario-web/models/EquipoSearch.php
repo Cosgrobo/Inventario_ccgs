@@ -13,6 +13,8 @@ use app\models\Diagnostico;
  */
 class EquipoSearch extends Equipo
 {
+    public $q;
+
     /**
      * {@inheritdoc}
      */
@@ -20,6 +22,7 @@ class EquipoSearch extends Equipo
     {
         return [
             [['id'], 'integer'],
+            [['q'], 'safe'],
             [['codigo', 'tipo', 'fabricante', 'modelo', 'numero_serie', 'ubicacion', 'sistema_operativo_actual', 'estado_general', 'observaciones', 'fecha_baja', 'motivo_baja', 'created_at', 'updated_at'], 'safe'],
         ];
     }
@@ -61,6 +64,20 @@ class EquipoSearch extends Equipo
             // uncomment the following line if you do not want to return any records when validation fails
             // $query->where('0=1');
             return $dataProvider;
+        }
+
+        $termino = trim((string) $this->q);
+        if ($termino !== '') {
+            $query->andWhere([
+                'or',
+                ['like', 'codigo', $termino],
+                ['like', 'tipo', $termino],
+                ['like', 'fabricante', $termino],
+                ['like', 'modelo', $termino],
+                ['like', 'numero_serie', $termino],
+                ['like', 'ubicacion', $termino],
+                ['like', 'sistema_operativo_actual', $termino],
+            ]);
         }
 
         // grid filtering conditions
